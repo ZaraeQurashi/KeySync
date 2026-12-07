@@ -1,8 +1,8 @@
 # KeySync — Custom MIDI Controller
 
-A custom-built MIDI controller inspired by Undertale, featuring seven heart-shaped capacitive touch keys, two mechanical pushbuttons, and a rotary encoder.
+KeySync is a custom MIDI controller inspired by UNDERTALE, featuring seven heart-shaped capacitive touch keys, two mechanical pushbuttons, and a rotary encoder.
 
-KeySync combines custom PCB design, programming, and game inspired aesthetics to create a unique musical  device. The heart-shaped touch pads are inspired by the 7 SOULS from the game UNDERTALE, giving the controller a recognizable design while serving as its main musical input.
+This project combines custom PCB design, programming, and game inspired aesthetics to create a unique musical device with a unique and functional design.
 
 <img width="396" height="418" alt="image" src="https://github.com/user-attachments/assets/349983c1-e04f-49aa-9521-d57348450333" />
 
@@ -22,11 +22,9 @@ KeySync combines custom PCB design, programming, and game inspired aesthetics to
 
 ## Project Overview
 
-KeySync started as an idea for a custom MIDI controller that would combine my interests in electronics, programming, and video games. Instead of using a standard keyboard layout, I wanted to design something with a distinct appearance that reflected the games that inspired it.
+When I started, I wanted to make a MIDI controller with a different layout from a regular keyboard. KeySync uses seven touch keys for musical notes, two pushbuttons for percussion, and a rotary encoder for system volume.
 
 The project involved designing the circuit in KiCad, arranging components on a custom PCB, creating heart-shaped copper electrodes for the touch keys, routing the board, developing the firmware, and documenting the parts required to build it.
-
-One of the main goals was to make the controller visually interesting while still keeping the controls practical. The seven touch keys provide the main musical input, the mechanical pushbuttons add two extra notes, and the rotary encoder provides a convenient way to control system volume.
 
 ### Project Details
 
@@ -47,31 +45,29 @@ One of the main goals was to make the controller visually interesting while stil
 
 ## Hardware
 
-KeySync is built around the Seeed Studio XIAO ESP32-S3 microcontroller. The board acts as the controller for the inputs and runs the firmware that determines how the device responds to them.
+KeySync uses a Seeed Studio XIAO ESP32-S3 as its main microcontroller. The board handles all the inputs and runs the firmware.
 
 The hardware consists of three main input groups.
 
 ### 1. Capacitive Touch Keys
 
-The seven heart-shaped electrodes are the main controls on KeySync. They are designed to detect touch and correspond to individual notes in a C-major scale.
+The seven heart-shaped pads are the main inputs. Each one corresponds to a note in the C-major scale.
 
-Unlike a mechanical switch, a capacitive touch key doesn't require a physical contact to close a circuit. Instead, the sensing system detects a change in capacitance when a finger approaches or touches the electrode.
+They detect changes in capacitance when touched, rather than relying on physical switches.
 
 <img width="470" height="284" alt="image" src="https://github.com/user-attachments/assets/d752bc4e-3b55-4c2d-ad83-705d44679a83" />
 
 
 ### 2. Mechanical Pushbuttons
 
-KeySync also includes two low-profile mechanical pushbuttons. These provide additional physical inputs that can be used alongside the touch keys. 
-
-The firmware assigns each button a separate drum note, allowing them to trigger additional sounds or percussion samples in compatible MIDI software. The buttons use GPIO inputs configured with pull-ups, with the inputs changing state when the buttons connect their respective pins to ground.
+I added two low-profile mechanical pushbuttons for extra inputs. Each is assigned a different drum note and uses a GPIO pin with an internal pull-up resistor.
 
 <img width="350" height="200" alt="image" src="https://github.com/user-attachments/assets/a316d7fd-2385-4af0-abef-f1ad75c18c48" />
 
 
 ### 3. Rotary Encoder
 
-The rotary encoder provides a control that can be turned in either direction. In the current firmware configuration, it is intended to adjust the computer's system volume.
+The rotary encoder can be turned in either direction to adjust the computer's system volume.
 
 <img width="150" height="170" alt="image" src="https://github.com/user-attachments/assets/5af9144e-3306-41da-b398-14af75fc230e" />
 
@@ -79,32 +75,31 @@ The rotary encoder provides a control that can be turned in either direction. In
 
 ## PCB Design
 
-The PCB was designed in KiCad. After completing the schematic, I moved on to arranging the components, creating the board outline, designing the custom heart-shaped electrodes, and routing the electrical connections.
+I designed the PCB in KiCad, starting with the schematic before moving on to component placement and routing.
 
 ### Schematic and Component Placement
 
-The schematic defined the electrical connections between the microcontroller and the various inputs. Once the schematic was ready, I transferred the components into the PCB layout and began arranging them to fit the board.
+After connecting the components in the schematic, I moved everything into the PCB editor and arranged them to fit the board.
 
-During this stage, I encountered footprint sizing issues and had to adjust an oversized footprint to fit the available space. I also revised some schematic connections and custom footprint pad numbers to make sure the PCB layout matched the intended electrical connections.
+I ran into a few footprint sizing issues and had to fix some pad numbers and connections before moving on.
 
-This reinforced the importance of checking the physical dimensions of components and the electrical mapping of their pads.
 
 <img width="500" height="400" alt="image" src="https://github.com/user-attachments/assets/233f5fed-5439-491b-89de-4259ab9ecb95" />
 
 
-
 ### Routing
 
-After settling on the component placement, I routed the PCB using both copper layers.
+I routed the board using both copper layers to fit all the connections.
 
-- **F.Cu — Front copper:** Used for routing the capacitive touch key connections.
-- **B.Cu — Back copper:** Used for routing the mechanical switch connections.
+  F.Cu — Front copper: Capacitive touch key connections.
 
-Using both layers helped organize the traces and make better use of the available board space.
+  B.Cu — Back copper: Mechanical switch connections.
+
+
 
 ## Controls and Key Mapping
 
-The firmware is configured to map the seven touch keys to a C-major scale, the two mechanical buttons to drum notes, and the rotary encoder to system volume control.
+The touch keys are mapped to a C-major scale, while the pushbuttons trigger percussion notes.
 
 ### Capacitive Touch Keys
 
@@ -141,21 +136,19 @@ The firmware is configured to map the seven touch keys to a C-major scale, the t
 
 ## Firmware
 
-The firmware is written in Python using CircuitPython and KMK. It handles input scanning, maps the controls to their intended functions, and provides the logic needed for the controller to respond to touches, button presses, and encoder movements.
+I used Python, CircuitPython, and KMK to handle the controller's inputs and assign them their respective functions.
 
 ### Firmware Structure
 
-The code is organized around several main responsibilities:
+The code is split into four main parts:
 
-**Touch sensing:** Reads the state of the seven capacitive touch inputs and detects changes between touched and untouched states.
+- Touch sensing: Detects when the seven touch pads are pressed or released.
 
-**Button scanning:** Reads the two mechanical pushbuttons and determines when they are pressed or released.
+- Button scanning: Reads the two mechanical pushbuttons.
 
-**Key mapping:** Associates each touch key and pushbutton with its assigned MIDI note.
+- Key mapping: Assigns each input its corresponding MIDI note.
 
-**Encoder controls:** Reads the rotary encoder and triggers the appropriate system volume command.
-
-<img width="413" height="344" alt="image" src="https://github.com/user-attachments/assets/5ba86b8f-7ecf-4a5e-85ee-4a6ffabe0004" />
+- Encoder controls: Handles volume adjustments.
 
 
 ### GPIO Pin Mapping
@@ -178,35 +171,22 @@ The following GPIO assignments are from the current firmware configuration.
 
 ### MIDI Behaviour
 
-The seven touch keys are intended to send MIDI note events corresponding to the C-major scale. Touching a key triggers a Note On event, while releasing it triggers a matching Note Off event.
-
-The two mechanical pushbuttons are assigned to notes 36 and 38 for percussion.
+Each touch key sends a MIDI Note On event when pressed and a matching Note Off event when released. The two mechanical buttons are assigned to notes 36 and 38 for percussion.
 
 ---
 
 ## Challenges and Lessons Learned
 
-Developing KeySync involved more than creating a circuit board. Some of the most important work happened while adapting the firmware and making sure the software matched the hardware.
+One challenge was fitting all the components and custom heart-shaped electrodes onto the PCB. I had to resize an oversized footprint, fix pad numbers, and adjust some connections before routing.
 
-### PCB Design Challenges
+This gave me more experience with KiCad and taught me to double-check footprints and connections before starting the PCB layout.
 
-Creating the PCB required me to design custom heart-shaped electrodes, fit the components within the board outline, fix an oversized footprint, and revise pad numbers and connections. Routing the switches and touch keys across two copper layers also required careful planning.
-
-These challenges taught me to check both the physical and electrical sides of a design. A footprint can look correct on screen but still be unsuitable for the actual component, and an attractive layout is not useful if the pads do not connect to the intended signals.
 
 <img width="254" height="243" alt="image" src="https://github.com/user-attachments/assets/3cbb13bb-78e8-4827-9e64-04769b5e8284" />
 
 
-### Firmware Compatibility
-
-I initially explored an Arduino-based firmware approach and encountered compatibility problems involving USB MIDI classes, MIDI event types, and capacitive touch functions. I eventually moved to CircuitPython and KMK, which meant adapting the implementation instead of simply transferring the earlier code.
-
-This taught me that code written for one development environment does not automatically work in another. Microcontroller features, library APIs, and USB support can differ significantly between boards and programming environments.
-
----
-
 ## Final Summary
 
-KeySync brought together my interests in electronics, programming and gaming into one custom MIDI controller inspired by UNDERTALE. From designing the PCB and seven heart-shaped capacitive touch keys in KiCad to developing the CircuitPython/KMK firmware, creating the BOM, and documenting everything on GitHub, I gained hands-on experience with both hardware and software. Although troubleshooting firmware compatibility was challenging, it taught me to approach problems systematically and consider how every part of a project works together. Overall, KeySync helped me better understand the process of turning an idea into a custom electronic device.
+KeySync brought together my interests in electronics, programming and gaming into one custom MIDI controllre. From designing the PCB in KiCad to developing the CircuitPython/KMK firmware and documenting everything on GitHub, I was gained hands-on experience with both hardware and software. 
 
 <img width="492" height="361" alt="image" src="https://github.com/user-attachments/assets/fbe6e974-0b6a-4398-bcfb-69ec2154f24f" />
